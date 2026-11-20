@@ -1,4 +1,4 @@
-package com.sysventas.javasysweb.config;
+package com.sysventas.javasysweb_.config;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
