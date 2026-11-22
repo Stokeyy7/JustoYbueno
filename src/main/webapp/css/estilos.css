@@ -1,0 +1,276 @@
+/* 1. CONFIGURACIÓN GENERAL */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background-color: #ffffff;
+    color: #17365d;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 2. ENCABEZADO Y LOGOTIPO */
+.encabezado {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 38px;
+    background-color: transparent;
+    text-align: center;
+}
+
+.marca {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.icono-carrito {
+    font-size: 76px;
+    color: #0875df;
+    flex-shrink: 0;
+}
+
+.marca-texto {
+    text-align: left;
+}
+
+.marca-texto h1 {
+    margin-bottom: 8px;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1.2px;
+}
+
+.nombre-azul {
+    color: #0875df;
+}
+
+.nombre-oscuro {
+    color: #17365d;
+}
+
+.marca-texto p {
+    color: #607d9d;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+/* 3. ÁREA PRINCIPAL Y TARJETA DEL FORMULARIO */
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 35px 20px;
+}
+
+.formulario {
+    width: 100%;
+    max-width: 650px;
+    min-height: 420px;
+    padding: 45px 50px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(15, 45, 80, 0.12);
+}
+
+.formulario h2 {
+    margin-bottom: 12px;
+    font-size: 24px;
+    text-align: center;
+}
+
+.formulario > p {
+    margin-bottom: 24px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* 5. ESTRUCTURA DEL FORMULARIO */
+.formulario form {
+    width: 100%;
+    max-width: 525px;
+    margin: 0 auto;
+}
+
+/* 6. CAMPOS DE USUARIO Y CONTRASEÑA */
+.grupo-campo {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: 56px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border: 2px solid #dce8f6;
+    border-radius: 7px;
+    background-color: #ffffff;
+}
+
+.contenedor-icono {
+    display: flex;
+    flex: 0 0 50px;
+    justify-content: center;
+    align-items: center;
+    border-right: 2px solid #dce8f6;
+    background-color: #f8fbff;
+    color: #527395;
+}
+
+.contenedor-icono i {
+    font-size: 19px;
+}
+
+.grupo-campo input {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    padding: 12px;
+    border: none;
+    outline: none;
+    background-color: #ffffff;
+    color: #17365d;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.grupo-campo:focus-within {
+    border-color: #0875df;
+}
+
+/* 7. BOTÓN PARA MOSTRAR U OCULTAR LA CONTRASEÑA */
+.grupo-campo .boton-ver-clave {
+    display: flex;
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    justify-content: center;
+    align-items: center;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background-color: #ffffff;
+    color: #527395;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.grupo-campo .boton-ver-clave:hover {
+    background-color: #ffffff;
+    color: #0875df;
+}
+
+.grupo-campo .boton-ver-clave:focus-visible {
+    outline: 2px solid #0875df;
+    outline-offset: -4px;
+}
+
+.grupo-campo .boton-ver-clave i {
+    font-size: 18px;
+    pointer-events: none;
+}
+
+/* 8. BOTÓN INGRESAR */
+.formulario form > button[type="submit"] {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 20px;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background-color: #086bd8;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.formulario form > button[type="submit"]:hover {
+    background-color: #0759b5;
+}
+
+.formulario form > button[type="submit"]:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* 9. MENSAJES DE ERROR */
+.mensaje-error {
+    max-width: 525px;
+    margin: 0 auto 18px;
+    padding: 12px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background-color: #fef2f2;
+    color: #991b1b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* 10. PIE DE PÁGINA */
+footer {
+    width: 100%;
+    padding: 18px 12px;
+    background-color: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* 11. ADAPTACIÓN RESPONSIVA */
+@media (max-width: 700px) {
+    .formulario {
+        padding: 38px 30px;
+    }
+    .encabezado {
+        margin-bottom: 32px;
+    }
+}
+
+@media (max-width: 480px) {
+    main {
+        padding: 20px 15px;
+    }
+    .formulario {
+        min-height: auto;
+        padding: 30px 20px 35px;
+    }
+    .marca {
+        gap: 12px;
+    }
+    .icono-carrito {
+        font-size: 48px;
+    }
+    .marca-texto h1 {
+        font-size: 26px;
+        letter-spacing: -0.5px;
+    }
+    .marca-texto p {
+        font-size: 11px;
+    }
+    .grupo-campo {
+        min-height: 52px;
+    }
+    .formulario form > button[type="submit"] {
+        min-height: 52px;
+    }
+}
