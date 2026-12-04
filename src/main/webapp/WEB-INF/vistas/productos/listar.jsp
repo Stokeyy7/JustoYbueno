@@ -93,9 +93,14 @@
 
             <section class="panel-tabla">
                 <div class="tabla-cabecera-acciones">
-                    <a href="${pageContext.request.contextPath}/productos?accion=nuevo" class="btn-nuevo">
-                        <i class="fa-solid fa-plus"></i> Nuevo Producto
-                    </a>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <a href="${pageContext.request.contextPath}/productos?accion=nuevo" class="btn-nuevo">
+                            <i class="fa-solid fa-plus"></i> Nuevo Producto
+                        </a>
+                        <a href="${pageContext.request.contextPath}/productos?accion=masVendidos" class="btn-nuevo" style="background-color: #1e1e1e; color: #ffd100;">
+                            <i class="fa-solid fa-trophy"></i> Más Vendidos por Categoría
+                        </a>
+                    </div>
                     <div class="buscador-caja">
                         <i class="fa-solid fa-magnifying-glass" style="color: #71717a;"></i>
                         <input type="text" id="filtroTabla" placeholder="Buscar código o producto..." onkeyup="filtrarTabla()">
@@ -113,6 +118,7 @@
                                 <th>P. Compra</th>
                                 <th>P. Venta</th>
                                 <th>Stock</th>
+                                <th>Vendidos</th>
                                 <th>Estado</th>
                                 <th>Acciones</th>
                             </tr>
@@ -137,6 +143,7 @@
                                         <span class="badge-stock-ok"><%= p.getCantidad() %></span>
                                     <% } %>
                                 </td>
+                                <td><strong><%= p.getUnidadesVendidas() %></strong> und.</td>
                                 <td>
                                     <% if (p.isActivo()) { %>
                                         <span class="badge-activo">Activo</span>
@@ -164,7 +171,7 @@
                             <%  }
                             } else { %>
                             <tr>
-                                <td colspan="9" style="text-align: center; color: #71717a; padding: 20px;">
+                                <td colspan="10" style="text-align: center; color: #71717a; padding: 20px;">
                                     No hay productos registrados en el inventario.
                                 </td>
                             </tr>

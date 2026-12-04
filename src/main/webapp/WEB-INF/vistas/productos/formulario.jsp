@@ -124,6 +124,11 @@
                             <input type="number" min="0" id="cantidad" name="cantidad"
                                    value="<%= esEdicion ? p.getCantidad() : "0" %>" required>
                         </div>
+                        <div class="campo-crud">
+                            <label for="unidadesVendidas">Unidades Vendidas</label>
+                            <input type="number" min="0" id="unidadesVendidas" name="unidadesVendidas"
+                                   value="<%= esEdicion ? p.getUnidadesVendidas() : "0" %>" required>
+                        </div>
                     </div>
 
                     <% if (esAdmin) { %>

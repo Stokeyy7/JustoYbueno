@@ -9,6 +9,8 @@ public class Producto {
     private double precioCompra;
     private double precioVenta;
     private int cantidad;
+    private int unidadesVendidas;
+    private int posicionCategoria;
     private boolean activo;
 
     public Producto() {
@@ -105,6 +107,22 @@ public class Producto {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
+    }
+
+    public int getUnidadesVendidas() {
+        return unidadesVendidas;
+    }
+
+    public void setUnidadesVendidas(int unidadesVendidas) {
+        this.unidadesVendidas = unidadesVendidas;
+    }
+
+    public int getPosicionCategoria() {
+        return posicionCategoria;
+    }
+
+    public void setPosicionCategoria(int posicionCategoria) {
+        this.posicionCategoria = posicionCategoria;
     }
 
     public boolean isActivo() {

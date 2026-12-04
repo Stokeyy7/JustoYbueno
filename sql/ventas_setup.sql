@@ -84,6 +84,11 @@ GO
 
 ALTER TABLE dbo.Producto ALTER COLUMN Descripcion VARCHAR(200) NOT NULL;
 UPDATE dbo.Producto SET Activo = 1 WHERE Activo IS NULL;
+IF COL_LENGTH('dbo.Producto', 'UnidadesVendidas') IS NULL
+BEGIN
+    ALTER TABLE dbo.Producto
+    ADD UnidadesVendidas INT NOT NULL CONSTRAINT DF_Producto_UnidadesVendidas DEFAULT 0;
+END
 GO
 
 -- 4. CREAR TABLA ROL (Si no existe)
@@ -125,8 +130,18 @@ BEGIN
         Telefono VARCHAR(30) NULL,
         Email VARCHAR(100) NULL,
         Direccion VARCHAR(200) NULL,
-        Activo BIT NOT NULL DEFAULT 1
+        IdProductoFavorito INT NULL,
+        Activo BIT NOT NULL DEFAULT 1,
+        CONSTRAINT FK_Cliente_ProductoFavorito FOREIGN KEY (IdProductoFavorito) REFERENCES dbo.Producto(IdProducto)
     );
+END
+GO
+
+IF COL_LENGTH('dbo.Cliente', 'IdProductoFavorito') IS NULL
+BEGIN
+    ALTER TABLE dbo.Cliente ADD IdProductoFavorito INT NULL;
+    ALTER TABLE dbo.Cliente ADD CONSTRAINT FK_Cliente_ProductoFavorito
+        FOREIGN KEY (IdProductoFavorito) REFERENCES dbo.Producto(IdProducto);
 END
 GO
 
@@ -333,6 +348,7 @@ BEGIN
         p.PrecioCompra,
         p.PrecioVenta,
         p.Cantidad,
+        ISNULL(p.UnidadesVendidas, 0) AS UnidadesVendidas,
         ISNULL(p.Activo, 1) AS Activo
     FROM dbo.Producto p
     LEFT JOIN dbo.Categoria c ON p.IdCategoria = c.IdCategoria
@@ -354,6 +370,7 @@ BEGIN
         p.PrecioCompra,
         p.PrecioVenta,
         p.Cantidad,
+        ISNULL(p.UnidadesVendidas, 0) AS UnidadesVendidas,
         ISNULL(p.Activo, 1) AS Activo
     FROM dbo.Producto p
     LEFT JOIN dbo.Categoria c ON p.IdCategoria = c.IdCategoria
@@ -368,12 +385,13 @@ CREATE OR ALTER PROCEDURE dbo.sp_insertarProducto
     @PrecioCompra DECIMAL(10,2),
     @PrecioVenta DECIMAL(10,2),
     @Cantidad INT,
+    @UnidadesVendidas INT = 0,
     @Activo BIT
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-    VALUES (@Codigo, @Descripcion, @IdCategoria, @PrecioCompra, @PrecioVenta, @Cantidad, @Activo);
+    INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+    VALUES (@Codigo, @Descripcion, @IdCategoria, @PrecioCompra, @PrecioVenta, @Cantidad, @UnidadesVendidas, @Activo);
 END
 GO
 
@@ -385,6 +403,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_actualizarProducto
     @PrecioCompra DECIMAL(10,2),
     @PrecioVenta DECIMAL(10,2),
     @Cantidad INT,
+    @UnidadesVendidas INT = 0,
     @Activo BIT
 AS
 BEGIN
@@ -396,6 +415,7 @@ BEGIN
         PrecioCompra = @PrecioCompra,
         PrecioVenta = @PrecioVenta,
         Cantidad = @Cantidad,
+        UnidadesVendidas = @UnidadesVendidas,
         Activo = @Activo
     WHERE IdProducto = @IdProducto;
 END
@@ -412,14 +432,52 @@ BEGIN
 END
 GO
 
+CREATE OR ALTER PROCEDURE dbo.sp_productosMasVendidosPorCategoria
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        p.IdProducto,
+        p.Codigo,
+        p.Descripcion,
+        p.IdCategoria,
+        c.nombreCategoria AS NombreCategoria,
+        p.PrecioCompra,
+        p.PrecioVenta,
+        p.Cantidad,
+        ISNULL(p.UnidadesVendidas, 0) AS UnidadesVendidas,
+        ISNULL(p.Activo, 1) AS Activo,
+        ROW_NUMBER() OVER (
+            PARTITION BY p.IdCategoria
+            ORDER BY ISNULL(p.UnidadesVendidas, 0) DESC, p.IdProducto ASC
+        ) AS PosicionCategoria
+    FROM dbo.Producto p
+    INNER JOIN dbo.Categoria c ON p.IdCategoria = c.IdCategoria
+    WHERE ISNULL(p.Activo, 1) = 1 AND ISNULL(c.Activo, 1) = 1
+    ORDER BY c.nombreCategoria ASC, UnidadesVendidas DESC, p.IdProducto ASC;
+END
+GO
+
 -- CRUD CLIENTES
 CREATE OR ALTER PROCEDURE dbo.sp_listarClientes
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT IdCliente, NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, Activo
-    FROM dbo.Cliente
-    ORDER BY IdCliente ASC;
+    SELECT 
+        c.IdCliente,
+        c.NombreCompleto,
+        c.TipoDocumento,
+        c.NumeroDocumento,
+        c.Telefono,
+        c.Email,
+        c.Direccion,
+        c.IdProductoFavorito,
+        p.Codigo AS CodigoProductoFavorito,
+        p.Descripcion AS NombreProductoFavorito,
+        c.Activo
+    FROM dbo.Cliente c
+    LEFT JOIN dbo.Producto p ON c.IdProductoFavorito = p.IdProducto
+    ORDER BY c.IdCliente ASC;
 END
 GO
 
@@ -428,9 +486,21 @@ CREATE OR ALTER PROCEDURE dbo.sp_obtenerClientePorId
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT IdCliente, NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, Activo
-    FROM dbo.Cliente
-    WHERE IdCliente = @IdCliente;
+    SELECT 
+        c.IdCliente,
+        c.NombreCompleto,
+        c.TipoDocumento,
+        c.NumeroDocumento,
+        c.Telefono,
+        c.Email,
+        c.Direccion,
+        c.IdProductoFavorito,
+        p.Codigo AS CodigoProductoFavorito,
+        p.Descripcion AS NombreProductoFavorito,
+        c.Activo
+    FROM dbo.Cliente c
+    LEFT JOIN dbo.Producto p ON c.IdProductoFavorito = p.IdProducto
+    WHERE c.IdCliente = @IdCliente;
 END
 GO
 
@@ -441,12 +511,13 @@ CREATE OR ALTER PROCEDURE dbo.sp_insertarCliente
     @Telefono VARCHAR(30),
     @Email VARCHAR(100),
     @Direccion VARCHAR(200),
+    @IdProductoFavorito INT = NULL,
     @Activo BIT
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, Activo)
-    VALUES (@NombreCompleto, @TipoDocumento, @NumeroDocumento, @Telefono, @Email, @Direccion, @Activo);
+    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, IdProductoFavorito, Activo)
+    VALUES (@NombreCompleto, @TipoDocumento, @NumeroDocumento, @Telefono, @Email, @Direccion, @IdProductoFavorito, @Activo);
 END
 GO
 
@@ -458,6 +529,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_actualizarCliente
     @Telefono VARCHAR(30),
     @Email VARCHAR(100),
     @Direccion VARCHAR(200),
+    @IdProductoFavorito INT = NULL,
     @Activo BIT
 AS
 BEGIN
@@ -469,6 +541,7 @@ BEGIN
         Telefono = @Telefono,
         Email = @Email,
         Direccion = @Direccion,
+        IdProductoFavorito = @IdProductoFavorito,
         Activo = @Activo
     WHERE IdCliente = @IdCliente;
 END
@@ -552,80 +625,146 @@ DECLARE @CatCarnes INT = (SELECT TOP 1 IdCategoria FROM dbo.Categoria WHERE nomb
 IF @CatBebidas IS NOT NULL
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-BEB01')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-BEB01', 'Jugo de Naranja Natural 1L', @CatBebidas, 0.90, 1.45, 95, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-BEB01', 'Jugo de Naranja Natural 1L', @CatBebidas, 0.90, 1.45, 95, 210, 1);
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-BEB02')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-BEB02', 'Agua Purificada Pack x6 (600ml)', @CatBebidas, 1.35, 2.15, 64, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-BEB02', 'Agua Purificada Pack x6 (600ml)', @CatBebidas, 1.35, 2.15, 64, 345, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-BEB03')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-BEB03', 'Gaseosa Cola Familiar 2L', @CatBebidas, 1.15, 1.85, 48, 165, 1);
 END
 
 IF @CatFrutas IS NOT NULL
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-FRU01')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-FRU01', 'Manzana Roja Importada (kg)', @CatFrutas, 1.85, 2.75, 42, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-FRU01', 'Manzana Roja Importada (kg)', @CatFrutas, 1.85, 2.75, 42, 198, 1);
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-FRU02')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-FRU02', 'Tomate Perita Fresco (kg)', @CatFrutas, 1.20, 1.95, 9, 1); -- Stock bajo
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-FRU02', 'Tomate Perita Fresco (kg)', @CatFrutas, 1.20, 1.95, 9, 274, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-FRU03')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-FRU03', 'Guineo Maduro Nacional (kg)', @CatFrutas, 0.70, 1.25, 58, 320, 1);
 END
 
 IF @CatPanaderia IS NOT NULL
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-PAN01')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-PAN01', 'Pan Molde Blanco Justo 500g', @CatPanaderia, 1.10, 1.75, 38, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-PAN01', 'Pan Molde Blanco Justo 500g', @CatPanaderia, 1.10, 1.75, 38, 290, 1);
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-PAN02')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-PAN02', 'Croissant Artesanal x6', @CatPanaderia, 1.65, 2.60, 11, 1); -- Stock bajo
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-PAN02', 'Croissant Artesanal x6', @CatPanaderia, 1.65, 2.60, 11, 142, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-PAN03')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-PAN03', 'Pan Michita Tradicional x12', @CatPanaderia, 1.00, 1.60, 29, 230, 1);
 END
 
 IF @CatAbarrotes IS NOT NULL
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-ABA01')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-ABA01', 'Arroz Especial Primer Grado 5lb', @CatAbarrotes, 2.05, 2.89, 110, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-ABA01', 'Arroz Especial Primer Grado 5lb', @CatAbarrotes, 2.05, 2.89, 110, 480, 1);
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-ABA02')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-ABA02', 'Aceite Vegetal Dorado 900ml', @CatAbarrotes, 1.90, 2.75, 52, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-ABA02', 'Aceite Vegetal Dorado 900ml', @CatAbarrotes, 1.90, 2.75, 52, 260, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-ABA03')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-ABA03', 'Porotos Rojos Seleccionados 1lb', @CatAbarrotes, 0.95, 1.49, 75, 195, 1);
 END
 
 IF @CatLacteos IS NOT NULL
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-LAC01')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-LAC01', 'Leche Entera UHT 1L', @CatLacteos, 0.85, 1.29, 84, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-LAC01', 'Leche Entera UHT 1L', @CatLacteos, 0.85, 1.29, 84, 415, 1);
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-LAC02')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-LAC02', 'Queso Blanco Prensado 400g', @CatLacteos, 2.25, 3.35, 0, 1); -- Agotado
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-LAC02', 'Queso Blanco Prensado 400g', @CatLacteos, 2.25, 3.35, 0, 185, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-LAC03')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-LAC03', 'Yogurt Natural Bebible 1L', @CatLacteos, 1.55, 2.40, 34, 150, 1);
 END
 
 IF @CatLimpieza IS NOT NULL
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-LIM01')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-LIM01', 'Detergente Multiusos Floral 1kg', @CatLimpieza, 1.80, 2.85, 45, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-LIM01', 'Detergente Multiusos Floral 1kg', @CatLimpieza, 1.80, 2.85, 45, 255, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-LIM02')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-LIM02', 'Cloro Desinfectante Concentrado 1L', @CatLimpieza, 0.75, 1.35, 62, 310, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-LIM03')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-LIM03', 'Papel Higiénico Suave Pack x4', @CatLimpieza, 1.60, 2.50, 30, 285, 1);
 END
 
 IF @CatCarnes IS NOT NULL
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-CAR01')
-        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, Activo)
-        VALUES ('JB-CAR01', 'Pechuga de Pollo Sin Hueso (kg)', @CatCarnes, 3.40, 4.95, 26, 1);
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-CAR01', 'Pechuga de Pollo Sin Hueso (kg)', @CatCarnes, 3.40, 4.95, 26, 268, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-CAR02')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-CAR02', 'Carne Molida Especial (kg)', @CatCarnes, 3.80, 5.45, 19, 224, 1);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Producto WHERE Codigo = 'JB-CAR03')
+        INSERT INTO dbo.Producto (Codigo, Descripcion, IdCategoria, PrecioCompra, PrecioVenta, Cantidad, UnidadesVendidas, Activo)
+        VALUES ('JB-CAR03', 'Chuleta de Cerdo Fresca (kg)', @CatCarnes, 3.10, 4.65, 13, 148, 1);
 END
 GO
 
--- Clientes frecuentes de supermercado
+-- Actualizar UnidadesVendidas iniciales para productos existentes si están en 0
+UPDATE dbo.Producto SET UnidadesVendidas = 210 WHERE Codigo = 'JB-BEB01' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 345 WHERE Codigo = 'JB-BEB02' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 198 WHERE Codigo = 'JB-FRU01' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 274 WHERE Codigo = 'JB-FRU02' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 290 WHERE Codigo = 'JB-PAN01' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 142 WHERE Codigo = 'JB-PAN02' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 480 WHERE Codigo = 'JB-ABA01' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 260 WHERE Codigo = 'JB-ABA02' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 415 WHERE Codigo = 'JB-LAC01' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 185 WHERE Codigo = 'JB-LAC02' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 255 WHERE Codigo = 'JB-LIM01' AND UnidadesVendidas = 0;
+UPDATE dbo.Producto SET UnidadesVendidas = 268 WHERE Codigo = 'JB-CAR01' AND UnidadesVendidas = 0;
+GO
+
+-- Clientes frecuentes de supermercado con su producto más comprado
+DECLARE @PrdArroz INT = (SELECT TOP 1 IdProducto FROM dbo.Producto WHERE Codigo = 'JB-ABA01');
+DECLARE @PrdAgua INT = (SELECT TOP 1 IdProducto FROM dbo.Producto WHERE Codigo = 'JB-BEB02');
+DECLARE @PrdLeche INT = (SELECT TOP 1 IdProducto FROM dbo.Producto WHERE Codigo = 'JB-LAC01');
+DECLARE @PrdPan INT = (SELECT TOP 1 IdProducto FROM dbo.Producto WHERE Codigo = 'JB-PAN01');
+DECLARE @PrdPollo INT = (SELECT TOP 1 IdProducto FROM dbo.Producto WHERE Codigo = 'JB-CAR01');
+DECLARE @PrdCloro INT = (SELECT TOP 1 IdProducto FROM dbo.Producto WHERE Codigo = 'JB-LIM02');
+
 IF NOT EXISTS (SELECT 1 FROM dbo.Cliente WHERE NumeroDocumento = '8-123-456')
-    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, Activo)
-    VALUES ('Juan Rodríguez', 'Cédula', '8-123-456', '6543-2109', 'juan.rodriguez@email.com', 'Betania, Ciudad de Panamá', 1);
+    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, IdProductoFavorito, Activo)
+    VALUES ('Juan Rodríguez', 'Cédula', '8-123-456', '6543-2109', 'juan.rodriguez@email.com', 'Betania, Ciudad de Panamá', @PrdArroz, 1);
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Cliente WHERE NumeroDocumento = '4-789-101')
-    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, Activo)
-    VALUES ('Distribuidora El Sol S.A.', 'RUC', '4-789-101', '222-3344', 'compras@elsol.com', 'Vía España, Panamá', 1);
+    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, IdProductoFavorito, Activo)
+    VALUES ('Distribuidora El Sol S.A.', 'RUC', '4-789-101', '222-3344', 'compras@elsol.com', 'Vía España, Panamá', @PrdAgua, 1);
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Cliente WHERE NumeroDocumento = '8-876-543')
-    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, Activo)
-    VALUES ('María Elena González', 'Cédula', '8-876-543', '6789-1122', 'maria.gonzalez@email.com', 'San Francisco, Panamá', 1);
+    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, IdProductoFavorito, Activo)
+    VALUES ('María Elena González', 'Cédula', '8-876-543', '6789-1122', 'maria.gonzalez@email.com', 'San Francisco, Panamá', @PrdLeche, 1);
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Cliente WHERE NumeroDocumento = '8-452-910')
+    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, IdProductoFavorito, Activo)
+    VALUES ('Carlos Andrés Mendoza', 'Cédula', '8-452-910', '6412-8890', 'cmendoza@correo.com', 'Brisas del Golf, Panamá', @PrdPollo, 1);
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Cliente WHERE NumeroDocumento = '3-210-654')
+    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, IdProductoFavorito, Activo)
+    VALUES ('Fonda Sabores del Barrio S.A.', 'RUC', '3-210-654', '261-7788', 'pedidos@saboresbarrio.com', 'Parque Lefevre, Panamá', @PrdPan, 1);
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Cliente WHERE NumeroDocumento = '8-991-234')
+    INSERT INTO dbo.Cliente (NombreCompleto, TipoDocumento, NumeroDocumento, Telefono, Email, Direccion, IdProductoFavorito, Activo)
+    VALUES ('Ana Lucía Torres', 'Cédula', '8-991-234', '6305-4411', 'ana.torres@correo.com', 'Costa del Este, Panamá', @PrdCloro, 1);
+
+-- Asignar producto más comprado a los clientes existentes que aún tengan NULL
+UPDATE dbo.Cliente SET IdProductoFavorito = @PrdArroz WHERE NumeroDocumento = '8-123-456' AND IdProductoFavorito IS NULL;
+UPDATE dbo.Cliente SET IdProductoFavorito = @PrdAgua WHERE NumeroDocumento = '4-789-101' AND IdProductoFavorito IS NULL;
+UPDATE dbo.Cliente SET IdProductoFavorito = @PrdLeche WHERE NumeroDocumento = '8-876-543' AND IdProductoFavorito IS NULL;
 GO
 
 PRINT 'Base de datos Ventas actualizada para Justo & Bueno correctamente.';

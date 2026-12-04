@@ -20,18 +20,20 @@ public class ProductoDAO implements ICRUD<Producto> {
              ResultSet rs = cs.executeQuery()) {
 
             while (rs.next()) {
-                Producto p = new Producto(
-                        rs.getInt("IdProducto"),
-                        rs.getString("Codigo"),
-                        rs.getString("Descripcion"),
-                        rs.getInt("IdCategoria"),
-                        rs.getString("NombreCategoria"),
-                        rs.getDouble("PrecioCompra"),
-                        rs.getDouble("PrecioVenta"),
-                        rs.getInt("Cantidad"),
-                        rs.getBoolean("Activo")
-                );
-                lista.add(p);
+                lista.add(mapearProducto(rs, false));
+            }
+        }
+        return lista;
+    }
+
+    public List<Producto> listarMasVendidosPorCategoria() throws SQLException {
+        List<Producto> lista = new ArrayList<>();
+        try (Connection cn = ConexionBD.getConexion();
+             CallableStatement cs = cn.prepareCall("{call sp_productosMasVendidosPorCategoria()}");
+             ResultSet rs = cs.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(mapearProducto(rs, true));
             }
         }
         return lista;
@@ -45,17 +47,7 @@ public class ProductoDAO implements ICRUD<Producto> {
             cs.setInt(1, id);
             try (ResultSet rs = cs.executeQuery()) {
                 if (rs.next()) {
-                    return new Producto(
-                            rs.getInt("IdProducto"),
-                            rs.getString("Codigo"),
-                            rs.getString("Descripcion"),
-                            rs.getInt("IdCategoria"),
-                            rs.getString("NombreCategoria"),
-                            rs.getDouble("PrecioCompra"),
-                            rs.getDouble("PrecioVenta"),
-                            rs.getInt("Cantidad"),
-                            rs.getBoolean("Activo")
-                    );
+                    return mapearProducto(rs, false);
                 }
             }
         }
@@ -65,7 +57,7 @@ public class ProductoDAO implements ICRUD<Producto> {
     @Override
     public boolean insertar(Producto p) throws SQLException {
         try (Connection cn = ConexionBD.getConexion();
-             CallableStatement cs = cn.prepareCall("{call sp_insertarProducto(?, ?, ?, ?, ?, ?, ?)}")) {
+             CallableStatement cs = cn.prepareCall("{call sp_insertarProducto(?, ?, ?, ?, ?, ?, ?, ?)}")) {
 
             cs.setString(1, p.getCodigo());
             cs.setString(2, p.getDescripcion());
@@ -73,7 +65,8 @@ public class ProductoDAO implements ICRUD<Producto> {
             cs.setDouble(4, p.getPrecioCompra());
             cs.setDouble(5, p.getPrecioVenta());
             cs.setInt(6, p.getCantidad());
-            cs.setBoolean(7, p.isActivo());
+            cs.setInt(7, p.getUnidadesVendidas());
+            cs.setBoolean(8, p.isActivo());
 
             return cs.executeUpdate() > 0;
         }
@@ -82,7 +75,7 @@ public class ProductoDAO implements ICRUD<Producto> {
     @Override
     public boolean actualizar(Producto p) throws SQLException {
         try (Connection cn = ConexionBD.getConexion();
-             CallableStatement cs = cn.prepareCall("{call sp_actualizarProducto(?, ?, ?, ?, ?, ?, ?, ?)}")) {
+             CallableStatement cs = cn.prepareCall("{call sp_actualizarProducto(?, ?, ?, ?, ?, ?, ?, ?, ?)}")) {
 
             cs.setInt(1, p.getIdProducto());
             cs.setString(2, p.getCodigo());
@@ -91,7 +84,8 @@ public class ProductoDAO implements ICRUD<Producto> {
             cs.setDouble(5, p.getPrecioCompra());
             cs.setDouble(6, p.getPrecioVenta());
             cs.setInt(7, p.getCantidad());
-            cs.setBoolean(8, p.isActivo());
+            cs.setInt(8, p.getUnidadesVendidas());
+            cs.setBoolean(9, p.isActivo());
 
             return cs.executeUpdate() > 0;
         }
@@ -105,5 +99,24 @@ public class ProductoDAO implements ICRUD<Producto> {
             cs.setInt(1, id);
             return cs.executeUpdate() > 0;
         }
+    }
+
+    private Producto mapearProducto(ResultSet rs, boolean incluirRanking) throws SQLException {
+        Producto p = new Producto(
+                rs.getInt("IdProducto"),
+                rs.getString("Codigo"),
+                rs.getString("Descripcion"),
+                rs.getInt("IdCategoria"),
+                rs.getString("NombreCategoria"),
+                rs.getDouble("PrecioCompra"),
+                rs.getDouble("PrecioVenta"),
+                rs.getInt("Cantidad"),
+                rs.getBoolean("Activo")
+        );
+        p.setUnidadesVendidas(rs.getInt("UnidadesVendidas"));
+        if (incluirRanking) {
+            p.setPosicionCategoria(rs.getInt("PosicionCategoria"));
+        }
+        return p;
     }
 }

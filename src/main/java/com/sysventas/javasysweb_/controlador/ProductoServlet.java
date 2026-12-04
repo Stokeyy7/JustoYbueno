@@ -85,6 +85,12 @@ public class ProductoServlet extends HttpServlet {
                     response.sendRedirect(request.getContextPath() + "/productos?exito=" + codificar("Estado modificado correctamente."));
                     break;
 
+                case "masVendidos":
+                    List<Producto> ranking = ((ProductoDAO) dao).listarMasVendidosPorCategoria();
+                    request.setAttribute("rankingProductos", ranking);
+                    request.getRequestDispatcher("/WEB-INF/vistas/productos/masVendidos.jsp").forward(request, response);
+                    break;
+
                 case "listar":
                 default:
                     List<Producto> lista = dao.listar();
@@ -134,15 +140,19 @@ public class ProductoServlet extends HttpServlet {
         double precioCompra = Double.parseDouble(request.getParameter("precioCompra"));
         double precioVenta = Double.parseDouble(request.getParameter("precioVenta"));
         int cantidad = Integer.parseInt(request.getParameter("cantidad"));
+        String vendStr = request.getParameter("unidadesVendidas");
+        int unidadesVendidas = (vendStr != null && !vendStr.isBlank()) ? Integer.parseInt(vendStr.trim()) : 0;
         boolean activo = request.getParameter("activo") != null;
 
         if (codigo.isEmpty() || descripcion.isEmpty() || idCategoria <= 0) {
             throw new IllegalArgumentException("Código, descripción y categoría son obligatorios.");
         }
-        if (precioCompra < 0 || precioVenta < 0 || cantidad < 0) {
-            throw new IllegalArgumentException("Precios y existencias no pueden ser negativos.");
+        if (precioCompra < 0 || precioVenta < 0 || cantidad < 0 || unidadesVendidas < 0) {
+            throw new IllegalArgumentException("Precios, existencias y ventas no pueden ser negativos.");
         }
-        return new Producto(id, codigo, descripcion, idCategoria, precioCompra, precioVenta, cantidad, activo);
+        Producto p = new Producto(id, codigo, descripcion, idCategoria, precioCompra, precioVenta, cantidad, activo);
+        p.setUnidadesVendidas(unidadesVendidas);
+        return p;
     }
 
     private String limpiar(String s) {

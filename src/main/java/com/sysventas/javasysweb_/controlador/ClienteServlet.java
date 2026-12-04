@@ -2,8 +2,10 @@ package com.sysventas.javasysweb_.controlador;
 
 import com.sysventas.javasysweb_.dao.ClienteDAO;
 import com.sysventas.javasysweb_.dao.ICRUD;
+import com.sysventas.javasysweb_.dao.ProductoDAO;
 import com.sysventas.javasysweb_.model.Cliente;
 import com.sysventas.javasysweb_.model.HistorialOperaciones;
+import com.sysventas.javasysweb_.model.Producto;
 import com.sysventas.javasysweb_.model.Usuario;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -21,6 +23,7 @@ import java.util.List;
 @WebServlet("/clientes")
 public class ClienteServlet extends HttpServlet {
     private final ICRUD<Cliente> dao = new ClienteDAO();
+    private final ICRUD<Producto> productoDAO = new ProductoDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -52,6 +55,7 @@ public class ClienteServlet extends HttpServlet {
         try {
             switch (accion) {
                 case "nuevo":
+                    cargarProductos(request);
                     request.getRequestDispatcher("/WEB-INF/vistas/clientes/formulario.jsp").forward(request, response);
                     break;
 
@@ -63,6 +67,7 @@ public class ClienteServlet extends HttpServlet {
                         return;
                     }
                     request.setAttribute("cliente", cli);
+                    cargarProductos(request);
                     request.getRequestDispatcher("/WEB-INF/vistas/clientes/formulario.jsp").forward(request, response);
                     break;
 
@@ -101,6 +106,11 @@ public class ClienteServlet extends HttpServlet {
         }
     }
 
+    private void cargarProductos(HttpServletRequest request) throws SQLException {
+        List<Producto> productos = productoDAO.listar();
+        request.setAttribute("listaProductos", productos);
+    }
+
     private void guardarCliente(HttpServletRequest request, HttpServletResponse response, HttpSession sesion)
             throws SQLException, IOException {
         Cliente c = construirDesdeRequest(request, 0);
@@ -125,9 +135,12 @@ public class ClienteServlet extends HttpServlet {
         String telefono = request.getParameter("telefono");
         String email = request.getParameter("email");
         String direccion = request.getParameter("direccion");
+        String prodFavStr = request.getParameter("idProductoFavorito");
+        int idProductoFavorito = (prodFavStr != null && !prodFavStr.isBlank()) ? Integer.parseInt(prodFavStr.trim()) : 0;
         boolean activo = request.getParameter("activo") != null;
 
         Cliente c = new Cliente(id, nombreCompleto, tipoDocumento, numeroDocumento, telefono, email, direccion, activo);
+        c.setIdProductoFavorito(idProductoFavorito);
         if (!c.validar()) {
             throw new IllegalArgumentException("Nombre completo, tipo y número de documento son obligatorios.");
         }

@@ -111,6 +111,7 @@
                                 <th>Teléfono</th>
                                 <th>Email</th>
                                 <th>Dirección</th>
+                                <th>Producto Más Comprado</th>
                                 <th>Estado</th>
                                 <th>Acciones</th>
                             </tr>
@@ -126,6 +127,13 @@
                                 <td><%= (c.getTelefono() != null && !c.getTelefono().isBlank()) ? c.getTelefono() : "-" %></td>
                                 <td><%= (c.getEmail() != null && !c.getEmail().isBlank()) ? c.getEmail() : "-" %></td>
                                 <td><%= (c.getDireccion() != null && !c.getDireccion().isBlank()) ? c.getDireccion() : "-" %></td>
+                                <td>
+                                    <% if (c.getNombreProductoFavorito() != null && !c.getNombreProductoFavorito().isBlank()) { %>
+                                        <code><%= c.getCodigoProductoFavorito() %></code> <%= c.getNombreProductoFavorito() %>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
                                 <td>
                                     <% if (c.isActivo()) { %>
                                         <span class="badge-activo">Activo</span>
@@ -151,7 +159,7 @@
                             <%  }
                             } else { %>
                             <tr>
-                                <td colspan="8" style="text-align: center; color: #71717a; padding: 20px;">
+                                <td colspan="9" style="text-align: center; color: #71717a; padding: 20px;">
                                     No hay clientes registrados.
                                 </td>
                             </tr>

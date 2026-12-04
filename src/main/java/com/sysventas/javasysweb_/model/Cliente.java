@@ -9,6 +9,9 @@ public class Cliente extends Persona {
     private String telefono;
     private String email;
     private String direccion;
+    private int idProductoFavorito;
+    private String codigoProductoFavorito;
+    private String nombreProductoFavorito;
 
     public Cliente() {
         super();
@@ -71,6 +74,30 @@ public class Cliente extends Persona {
 
     public void setDireccion(String direccion) {
         this.direccion = limpiarTexto(direccion);
+    }
+
+    public int getIdProductoFavorito() {
+        return idProductoFavorito;
+    }
+
+    public void setIdProductoFavorito(int idProductoFavorito) {
+        this.idProductoFavorito = idProductoFavorito;
+    }
+
+    public String getCodigoProductoFavorito() {
+        return codigoProductoFavorito;
+    }
+
+    public void setCodigoProductoFavorito(String codigoProductoFavorito) {
+        this.codigoProductoFavorito = limpiarTexto(codigoProductoFavorito);
+    }
+
+    public String getNombreProductoFavorito() {
+        return nombreProductoFavorito;
+    }
+
+    public void setNombreProductoFavorito(String nombreProductoFavorito) {
+        this.nombreProductoFavorito = limpiarTexto(nombreProductoFavorito);
     }
 
     @Override

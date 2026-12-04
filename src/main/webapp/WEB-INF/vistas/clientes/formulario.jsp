@@ -1,6 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="com.sysventas.javasysweb_.model.Usuario" %>
 <%@ page import="com.sysventas.javasysweb_.model.Cliente" %>
+<%@ page import="com.sysventas.javasysweb_.model.Producto" %>
+<%@ page import="java.util.List" %>
 <%
     Usuario usuario = (Usuario) session.getAttribute("usuario");
     if (usuario == null) {
@@ -9,6 +11,7 @@
     }
     Cliente c = (Cliente) request.getAttribute("cliente");
     boolean esEdicion = (c != null);
+    List<Producto> listaProductos = (List<Producto>) request.getAttribute("listaProductos");
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -118,6 +121,24 @@
                             <input type="text" id="direccion" name="direccion"
                                    value="<%= (esEdicion && c.getDireccion() != null) ? c.getDireccion() : "" %>"
                                    placeholder="Ej: Betania, Vía España, Panamá">
+                        </div>
+                    </div>
+
+                    <div class="form-fila">
+                        <div class="campo-crud" style="flex: 2;">
+                            <label for="idProductoFavorito">Producto Más Comprado</label>
+                            <select id="idProductoFavorito" name="idProductoFavorito">
+                                <option value="">-- Ninguno seleccionado --</option>
+                                <% if (listaProductos != null) {
+                                    for (Producto prod : listaProductos) {
+                                        boolean seleccionado = esEdicion && (prod.getIdProducto() == c.getIdProductoFavorito());
+                                %>
+                                    <option value="<%= prod.getIdProducto() %>" <%= seleccionado ? "selected" : "" %>>
+                                        <%= prod.getCodigo() %> - <%= prod.getDescripcion() %>
+                                    </option>
+                                <%  }
+                                } %>
+                            </select>
                         </div>
                     </div>
 
