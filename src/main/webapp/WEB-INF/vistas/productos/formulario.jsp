@@ -11,6 +11,7 @@
     }
     Producto p = (Producto) request.getAttribute("producto");
     boolean esEdicion = (p != null);
+    boolean esAdmin = "Administrador".equalsIgnoreCase(usuario.getNombreRol());
     List<Categoria> listaCategorias = (List<Categoria>) request.getAttribute("listaCategorias");
 %>
 <!DOCTYPE html>
@@ -125,12 +126,16 @@
                         </div>
                     </div>
 
+                    <% if (esAdmin) { %>
                     <div class="form-fila" style="margin-top: 10px;">
                         <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
                             <input type="checkbox" name="activo" <%= (!esEdicion || p.isActivo()) ? "checked" : "" %>>
                             Producto Activo en Inventario
                         </label>
                     </div>
+                    <% } else if (!esEdicion || p.isActivo()) { %>
+                        <input type="hidden" name="activo" value="on">
+                    <% } %>
 
                     <div class="botones-formulario">
                         <a href="${pageContext.request.contextPath}/productos" class="btn-cancelar">Cancelar</a>

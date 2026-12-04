@@ -6,6 +6,7 @@ import com.sysventas.javasysweb_.dao.ProductoDAO;
 import com.sysventas.javasysweb_.model.Categoria;
 import com.sysventas.javasysweb_.model.HistorialOperaciones;
 import com.sysventas.javasysweb_.model.Producto;
+import com.sysventas.javasysweb_.model.Usuario;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -74,6 +75,10 @@ public class ProductoServlet extends HttpServlet {
                     break;
 
                 case "cambiarEstado":
+                    if (!esAdministrador(sesion)) {
+                        response.sendRedirect(request.getContextPath() + "/productos?error=" + codificar("Solo el Administrador puede activar o desactivar productos."));
+                        return;
+                    }
                     int idEstado = Integer.parseInt(request.getParameter("id"));
                     dao.cambiarEstado(idEstado);
                     registrarHistorial(sesion, "Cambio de estado en Producto ID: " + idEstado);
@@ -146,6 +151,13 @@ public class ProductoServlet extends HttpServlet {
 
     private String codificar(String mensaje) {
         return URLEncoder.encode(mensaje, StandardCharsets.UTF_8);
+    }
+
+    private boolean esAdministrador(HttpSession sesion) {
+        if (sesion != null && sesion.getAttribute("usuario") instanceof Usuario u) {
+            return "Administrador".equalsIgnoreCase(u.getNombreRol());
+        }
+        return false;
     }
 
     private void registrarHistorial(HttpSession sesion, String accion) {

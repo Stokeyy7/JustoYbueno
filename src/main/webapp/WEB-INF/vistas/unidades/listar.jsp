@@ -9,6 +9,7 @@
         return;
     }
     List<UnidadMedida> lista = (List<UnidadMedida>) request.getAttribute("listaUnidades");
+    boolean esAdmin = "Administrador".equalsIgnoreCase(usuario.getNombreRol());
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -152,12 +153,14 @@
                                            class="btn-accion-editar" title="Editar">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
+                                        <% if (esAdmin) { %>
                                         <a href="${pageContext.request.contextPath}/unidades?accion=cambiarEstado&id=<%= u.getIdUnidadMedida() %>"
                                            class="btn-accion-toggle <%= u.isActivo() ? "" : "reactivar" %>"
                                            title="<%= u.isActivo() ? "Desactivar" : "Activar" %>"
                                            onclick="return confirm('¿Desea cambiar el estado de esta unidad?');">
                                             <i class="fa-solid <%= u.isActivo() ? "fa-trash" : "fa-check" %>"></i>
                                         </a>
+                                        <% } %>
                                     </div>
                                 </td>
                             </tr>

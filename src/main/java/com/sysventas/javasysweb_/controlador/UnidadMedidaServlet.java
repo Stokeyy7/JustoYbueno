@@ -4,6 +4,7 @@ import com.sysventas.javasysweb_.dao.ICRUD;
 import com.sysventas.javasysweb_.dao.UnidadMedidaDAO;
 import com.sysventas.javasysweb_.model.HistorialOperaciones;
 import com.sysventas.javasysweb_.model.UnidadMedida;
+import com.sysventas.javasysweb_.model.Usuario;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -69,6 +70,10 @@ public class UnidadMedidaServlet extends HttpServlet {
                     break;
 
                 case "cambiarEstado":
+                    if (!esAdministrador(sesion)) {
+                        response.sendRedirect(request.getContextPath() + "/unidades?error=" + codificar("Solo el Administrador puede activar o desactivar unidades."));
+                        return;
+                    }
                     int idEstado = Integer.parseInt(request.getParameter("id"));
                     dao.cambiarEstado(idEstado);
                     registrarHistorial(sesion, "Cambio de estado en Unidad de Medida ID: " + idEstado);
@@ -129,6 +134,13 @@ public class UnidadMedidaServlet extends HttpServlet {
 
     private String codificar(String mensaje) {
         return URLEncoder.encode(mensaje, StandardCharsets.UTF_8);
+    }
+
+    private boolean esAdministrador(HttpSession sesion) {
+        if (sesion != null && sesion.getAttribute("usuario") instanceof Usuario u) {
+            return "Administrador".equalsIgnoreCase(u.getNombreRol());
+        }
+        return false;
     }
 
     private void registrarHistorial(HttpSession sesion, String accion) {

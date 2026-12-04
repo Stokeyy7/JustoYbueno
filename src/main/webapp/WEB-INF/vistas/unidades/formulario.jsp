@@ -9,6 +9,7 @@
     }
     UnidadMedida u = (UnidadMedida) request.getAttribute("unidad");
     boolean esEdicion = (u != null);
+    boolean esAdmin = "Administrador".equalsIgnoreCase(usuario.getNombreRol());
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -100,12 +101,16 @@
                         </div>
                     </div>
 
+                    <% if (esAdmin) { %>
                     <div class="form-fila" style="margin-top: 10px;">
                         <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
                             <input type="checkbox" name="activo" <%= (!esEdicion || u.isActivo()) ? "checked" : "" %>>
                             Unidad de Medida Activa
                         </label>
                     </div>
+                    <% } else if (!esEdicion || u.isActivo()) { %>
+                        <input type="hidden" name="activo" value="on">
+                    <% } %>
 
                     <div class="botones-formulario">
                         <a href="${pageContext.request.contextPath}/unidades" class="btn-cancelar">Cancelar</a>

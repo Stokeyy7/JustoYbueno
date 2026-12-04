@@ -9,6 +9,7 @@
         return;
     }
     List<Categoria> lista = (List<Categoria>) request.getAttribute("listaCategorias");
+    boolean esAdmin = "Administrador".equalsIgnoreCase(usuario.getNombreRol());
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -133,12 +134,14 @@
                                            class="btn-accion-editar" title="Editar">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
+                                        <% if (esAdmin) { %>
                                         <a href="${pageContext.request.contextPath}/categorias?accion=cambiarEstado&id=<%= c.getIdCategoria() %>"
                                            class="btn-accion-toggle <%= c.isActivo() ? "" : "reactivar" %>"
                                            title="<%= c.isActivo() ? "Desactivar" : "Activar" %>"
                                            onclick="return confirm('¿Desea cambiar el estado de esta categoría?');">
                                             <i class="fa-solid <%= c.isActivo() ? "fa-trash" : "fa-check" %>"></i>
                                         </a>
+                                        <% } %>
                                     </div>
                                 </td>
                             </tr>

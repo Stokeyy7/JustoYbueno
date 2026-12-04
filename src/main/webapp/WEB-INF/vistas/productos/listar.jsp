@@ -9,6 +9,7 @@
         return;
     }
     List<Producto> lista = (List<Producto>) request.getAttribute("listaProductos");
+    boolean esAdmin = "Administrador".equalsIgnoreCase(usuario.getNombreRol());
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -149,12 +150,14 @@
                                            class="btn-accion-editar" title="Editar">
                                             <i class="fa-solid fa-pen"></i>
                                         </a>
+                                        <% if (esAdmin) { %>
                                         <a href="${pageContext.request.contextPath}/productos?accion=cambiarEstado&id=<%= p.getIdProducto() %>"
                                            class="btn-accion-toggle <%= p.isActivo() ? "" : "reactivar" %>"
                                            title="<%= p.isActivo() ? "Desactivar" : "Activar" %>"
                                            onclick="return confirm('¿Desea cambiar el estado de este producto?');">
                                             <i class="fa-solid <%= p.isActivo() ? "fa-trash" : "fa-check" %>"></i>
                                         </a>
+                                        <% } %>
                                     </div>
                                 </td>
                             </tr>

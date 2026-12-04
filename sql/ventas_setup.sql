@@ -160,7 +160,6 @@ CREATE OR ALTER PROCEDURE dbo.sp_cambiarClave
     @NuevaClaveHash VARCHAR(120)
 AS
 BEGIN
-    SET NOCOUNT ON;
     UPDATE dbo.Usuario
     SET Clave = @NuevaClaveHash,
         ResetearClave = 0

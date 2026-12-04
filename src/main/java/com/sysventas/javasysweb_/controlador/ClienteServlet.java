@@ -4,6 +4,7 @@ import com.sysventas.javasysweb_.dao.ClienteDAO;
 import com.sysventas.javasysweb_.dao.ICRUD;
 import com.sysventas.javasysweb_.model.Cliente;
 import com.sysventas.javasysweb_.model.HistorialOperaciones;
+import com.sysventas.javasysweb_.model.Usuario;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -37,6 +38,11 @@ public class ClienteServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         HttpSession sesion = request.getSession(false);
+
+        if (!esAdministrador(sesion)) {
+            request.getRequestDispatcher("/WEB-INF/vistas/accesoDenegado.jsp").forward(request, response);
+            return;
+        }
 
         String accion = request.getParameter("accion");
         if (accion == null || accion.isBlank()) {
@@ -130,6 +136,13 @@ public class ClienteServlet extends HttpServlet {
 
     private String codificar(String mensaje) {
         return URLEncoder.encode(mensaje, StandardCharsets.UTF_8);
+    }
+
+    private boolean esAdministrador(HttpSession sesion) {
+        if (sesion != null && sesion.getAttribute("usuario") instanceof Usuario u) {
+            return "Administrador".equalsIgnoreCase(u.getNombreRol());
+        }
+        return false;
     }
 
     private void registrarHistorial(HttpSession sesion, String accion) {

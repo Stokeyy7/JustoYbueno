@@ -11,6 +11,7 @@
     String nombreCompleto = usuario.getNombreCompleto() != null ? usuario.getNombreCompleto() : "";
     String nombreUsuario = usuario.getNombreUsuario() != null ? usuario.getNombreUsuario() : "";
     String nombreRol = usuario.getNombreRol() != null ? usuario.getNombreRol() : "";
+    boolean esAdmin = "Administrador".equalsIgnoreCase(nombreRol);
 
     HistorialOperaciones historial = (HistorialOperaciones) session.getAttribute("historial");
     List<String> listaAcciones = historial != null ? historial.getListaAcciones() : null;
@@ -125,6 +126,11 @@
                     <div class="tarjeta-icono-wrap"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
                     <h2>Clientes</h2>
                     <p>Administrar cartera de clientes, cédulas, RUC y contacto.</p>
+                    <% if (!esAdmin) { %>
+                    <span style="margin-top: 8px; font-size: 11px; font-weight: 700; color: #b45309;">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i> Acceso solo Administrador
+                    </span>
+                    <% } %>
                 </a>
             </section>
 

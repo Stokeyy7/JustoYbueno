@@ -11,6 +11,7 @@
     }
     Categoria c = (Categoria) request.getAttribute("categoria");
     boolean esEdicion = (c != null);
+    boolean esAdmin = "Administrador".equalsIgnoreCase(usuario.getNombreRol());
     List<UnidadMedida> listaUnidades = (List<UnidadMedida>) request.getAttribute("listaUnidades");
 %>
 <!DOCTYPE html>
@@ -101,12 +102,16 @@
                         </div>
                     </div>
 
+                    <% if (esAdmin) { %>
                     <div class="form-fila" style="margin-top: 10px;">
                         <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
                             <input type="checkbox" name="activo" <%= (!esEdicion || c.isActivo()) ? "checked" : "" %>>
                             Categoría Activa
                         </label>
                     </div>
+                    <% } else if (!esEdicion || c.isActivo()) { %>
+                        <input type="hidden" name="activo" value="on">
+                    <% } %>
 
                     <div class="botones-formulario">
                         <a href="${pageContext.request.contextPath}/categorias" class="btn-cancelar">Cancelar</a>
