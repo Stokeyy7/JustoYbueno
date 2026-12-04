@@ -15,8 +15,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JavaSysWeb - <%= esEdicion ? "Editar" : "Nueva" %> Unidad de Medida</title>
-    <!-- Fuentes e Iconos -->
+    <title>Justo &amp; Bueno - <%= esEdicion ? "Editar" : "Nueva" %> Unidad de Medida</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,10 +24,11 @@
 </head>
 <body>
     <header class="barra-superior">
-        <div class="logo-sistema">
-            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-            <span><span class="nombre-azul">Java</span><span class="nombre-blanco">SysWeb</span></span>
-        </div>
+        <a href="${pageContext.request.contextPath}/inicio" class="logo-sistema">
+            <span class="logo-badge"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i></span>
+            <span><span class="nombre-azul">Justo</span> <span class="nombre-blanco">&amp; Bueno</span></span>
+            <span class="sub-marca">Control de Inventario</span>
+        </a>
         <div class="usuario-sesion">
             <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
             <div class="datos-usuario">
@@ -43,34 +43,19 @@
             <nav>
                 <ul>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/inicio">
-                            <i class="fa-solid fa-house"></i>
-                            <span>Inicio</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/inicio"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
                     </li>
                     <li class="opcion-menu activa">
-                        <a href="${pageContext.request.contextPath}/unidades">
-                            <i class="fa-solid fa-scale-balanced"></i>
-                            <span>Unidades de Medida</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/unidades"><i class="fa-solid fa-scale-balanced"></i><span>Unidades de Medida</span></a>
                     </li>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/categorias">
-                            <i class="fa-solid fa-folder-open"></i>
-                            <span>Categorías</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/categorias"><i class="fa-solid fa-folder-open"></i><span>Categorías</span></a>
                     </li>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/productos">
-                            <i class="fa-solid fa-boxes-stacked"></i>
-                            <span>Productos</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/productos"><i class="fa-solid fa-boxes-stacked"></i><span>Productos</span></a>
                     </li>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/clientes">
-                            <i class="fa-solid fa-users"></i>
-                            <span>Clientes</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/clientes"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
                     </li>
                 </ul>
             </nav>
@@ -110,9 +95,8 @@
                         </div>
                         <div class="campo-crud">
                             <label for="valorEquivalente">Valor equivalente *</label>
-                            <input type="number" step="0.01" id="valorEquivalente" name="valorEquivalente"
-                                   value="<%= esEdicion ? u.getValorEquivalente() : "1.00" %>"
-                                   required>
+                            <input type="number" step="0.01" min="0.01" id="valorEquivalente" name="valorEquivalente"
+                                   value="<%= esEdicion ? u.getValorEquivalente() : "1.00" %>" required>
                         </div>
                     </div>
 

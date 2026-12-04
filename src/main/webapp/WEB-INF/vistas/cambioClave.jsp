@@ -12,8 +12,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JavaSysWeb - Actualizar Contraseña</title>
-    <!-- Fuentes e Iconos -->
+    <title>Justo &amp; Bueno - Cambio de Contraseña</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,12 +24,14 @@
         <section class="formulario">
             <header class="encabezado">
                 <div class="marca">
-                    <i class="fa-solid fa-key icono-carrito" aria-hidden="true" style="color: #d97706;"></i>
+                    <div class="marca-icono-caja">
+                        <i class="fa-solid fa-key" aria-hidden="true"></i>
+                    </div>
                     <div class="marca-texto">
                         <h1>
-                            <span class="nombre-azul">Cambio</span><span class="nombre-oscuro"> Obligatorio</span>
+                            <span class="nombre-amarillo">Cambio</span><span class="nombre-oscuro"> Obligatorio</span>
                         </h1>
-                        <p>Por seguridad debe actualizar su contraseña temporal.</p>
+                        <p>Actualiza tu contraseña temporal para continuar.</p>
                     </div>
                 </div>
             </header>
@@ -38,7 +39,7 @@
             <% if (request.getAttribute("error") != null) { %>
             <div class="mensaje-error">
                 <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-                <%= request.getAttribute("error") %>
+                <span><%= request.getAttribute("error") %></span>
             </div>
             <% } %>
 
@@ -76,13 +77,13 @@
                            required>
                 </div>
 
-                <button type="submit">Actualizar y Continuar al Menú</button>
+                <button type="submit">Actualizar y Entrar a Tienda</button>
             </form>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2026 JavaSysWeb. Sistema de Inventario y Punto de Venta.</p>
+        <p>&copy; 2026 Justo &amp; Bueno. Todos los derechos reservados.</p>
     </footer>
 </body>
 </html>

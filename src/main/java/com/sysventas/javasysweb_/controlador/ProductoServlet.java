@@ -1,11 +1,11 @@
 package com.sysventas.javasysweb_.controlador;
 
 import com.sysventas.javasysweb_.dao.CategoriaDAO;
+import com.sysventas.javasysweb_.dao.ICRUD;
 import com.sysventas.javasysweb_.dao.ProductoDAO;
 import com.sysventas.javasysweb_.model.Categoria;
 import com.sysventas.javasysweb_.model.HistorialOperaciones;
 import com.sysventas.javasysweb_.model.Producto;
-import com.sysventas.javasysweb_.model.Usuario;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -14,13 +14,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 
 @WebServlet("/productos")
 public class ProductoServlet extends HttpServlet {
-    private final ProductoDAO dao = new ProductoDAO();
-    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
+    private final ICRUD<Producto> dao = new ProductoDAO();
+    private final ICRUD<Categoria> categoriaDAO = new CategoriaDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -37,19 +39,7 @@ public class ProductoServlet extends HttpServlet {
     private void procesarPeticion(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
-        response.setHeader("Cache-Control", "no-store");
-
         HttpSession sesion = request.getSession(false);
-        if (sesion == null || !(sesion.getAttribute("usuario") instanceof Usuario)) {
-            response.sendRedirect(request.getContextPath() + "/login");
-            return;
-        }
-
-        Usuario u = (Usuario) sesion.getAttribute("usuario");
-        if (u.isResetearClave()) {
-            response.sendRedirect(request.getContextPath() + "/cambiarClave");
-            return;
-        }
 
         String accion = request.getParameter("accion");
         if (accion == null || accion.isBlank()) {
@@ -66,6 +56,10 @@ public class ProductoServlet extends HttpServlet {
                 case "editar":
                     int idEditar = Integer.parseInt(request.getParameter("id"));
                     Producto prod = dao.obtenerPorId(idEditar);
+                    if (prod == null) {
+                        response.sendRedirect(request.getContextPath() + "/productos?error=" + codificar("Producto no encontrado."));
+                        return;
+                    }
                     request.setAttribute("producto", prod);
                     cargarCategorias(request);
                     request.getRequestDispatcher("/WEB-INF/vistas/productos/formulario.jsp").forward(request, response);
@@ -83,7 +77,7 @@ public class ProductoServlet extends HttpServlet {
                     int idEstado = Integer.parseInt(request.getParameter("id"));
                     dao.cambiarEstado(idEstado);
                     registrarHistorial(sesion, "Cambio de estado en Producto ID: " + idEstado);
-                    response.sendRedirect(request.getContextPath() + "/productos?exito=Estado modificado");
+                    response.sendRedirect(request.getContextPath() + "/productos?exito=" + codificar("Estado modificado correctamente."));
                     break;
 
                 case "listar":
@@ -93,10 +87,16 @@ public class ProductoServlet extends HttpServlet {
                     request.getRequestDispatcher("/WEB-INF/vistas/productos/listar.jsp").forward(request, response);
                     break;
             }
+        } catch (NumberFormatException e) {
+            response.sendRedirect(request.getContextPath() + "/productos?error=" + codificar("Verifique que precios, categoría y stock sean números válidos."));
+        } catch (IllegalArgumentException e) {
+            response.sendRedirect(request.getContextPath() + "/productos?error=" + codificar(e.getMessage()));
         } catch (SQLException e) {
             getServletContext().log("Error en ProductoServlet", e);
-            request.setAttribute("error", "Error en base de datos: " + e.getMessage());
-            request.getRequestDispatcher("/WEB-INF/vistas/productos/listar.jsp").forward(request, response);
+            String msg = e.getMessage() != null && e.getMessage().contains("UNIQUE")
+                    ? "Ya existe un producto registrado con ese código."
+                    : "Error en base de datos: " + e.getMessage();
+            response.sendRedirect(request.getContextPath() + "/productos?error=" + codificar(msg));
         }
     }
 
@@ -107,35 +107,45 @@ public class ProductoServlet extends HttpServlet {
 
     private void guardarProducto(HttpServletRequest request, HttpServletResponse response, HttpSession sesion)
             throws SQLException, IOException {
-        String codigo = request.getParameter("codigo");
-        String descripcion = request.getParameter("descripcion");
-        int idCategoria = Integer.parseInt(request.getParameter("idCategoria"));
-        double precioCompra = Double.parseDouble(request.getParameter("precioCompra"));
-        double precioVenta = Double.parseDouble(request.getParameter("precioVenta"));
-        int cantidad = Integer.parseInt(request.getParameter("cantidad"));
-        boolean activo = request.getParameter("activo") != null;
-
-        Producto p = new Producto(0, codigo, descripcion, idCategoria, precioCompra, precioVenta, cantidad, activo);
+        Producto p = construirDesdeRequest(request, 0);
         dao.insertar(p);
-        registrarHistorial(sesion, "Registro de Producto: " + codigo + " - " + descripcion);
-        response.sendRedirect(request.getContextPath() + "/productos?exito=Producto registrado correctamente");
+        registrarHistorial(sesion, "Registro de Producto: " + p.getCodigo() + " - " + p.getDescripcion());
+        response.sendRedirect(request.getContextPath() + "/productos?exito=" + codificar("Producto registrado correctamente."));
     }
 
     private void actualizarProducto(HttpServletRequest request, HttpServletResponse response, HttpSession sesion)
             throws SQLException, IOException {
         int id = Integer.parseInt(request.getParameter("id"));
-        String codigo = request.getParameter("codigo");
-        String descripcion = request.getParameter("descripcion");
+        Producto p = construirDesdeRequest(request, id);
+        dao.actualizar(p);
+        registrarHistorial(sesion, "Actualización de Producto: " + p.getCodigo());
+        response.sendRedirect(request.getContextPath() + "/productos?exito=" + codificar("Producto actualizado correctamente."));
+    }
+
+    private Producto construirDesdeRequest(HttpServletRequest request, int id) {
+        String codigo = limpiar(request.getParameter("codigo"));
+        String descripcion = limpiar(request.getParameter("descripcion"));
         int idCategoria = Integer.parseInt(request.getParameter("idCategoria"));
         double precioCompra = Double.parseDouble(request.getParameter("precioCompra"));
         double precioVenta = Double.parseDouble(request.getParameter("precioVenta"));
         int cantidad = Integer.parseInt(request.getParameter("cantidad"));
         boolean activo = request.getParameter("activo") != null;
 
-        Producto p = new Producto(id, codigo, descripcion, idCategoria, precioCompra, precioVenta, cantidad, activo);
-        dao.actualizar(p);
-        registrarHistorial(sesion, "Actualización de Producto: " + codigo);
-        response.sendRedirect(request.getContextPath() + "/productos?exito=Producto actualizado correctamente");
+        if (codigo.isEmpty() || descripcion.isEmpty() || idCategoria <= 0) {
+            throw new IllegalArgumentException("Código, descripción y categoría son obligatorios.");
+        }
+        if (precioCompra < 0 || precioVenta < 0 || cantidad < 0) {
+            throw new IllegalArgumentException("Precios y existencias no pueden ser negativos.");
+        }
+        return new Producto(id, codigo, descripcion, idCategoria, precioCompra, precioVenta, cantidad, activo);
+    }
+
+    private String limpiar(String s) {
+        return s == null ? "" : s.trim();
+    }
+
+    private String codificar(String mensaje) {
+        return URLEncoder.encode(mensaje, StandardCharsets.UTF_8);
     }
 
     private void registrarHistorial(HttpSession sesion, String accion) {

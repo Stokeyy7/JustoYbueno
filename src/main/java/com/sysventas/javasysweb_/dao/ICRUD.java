@@ -4,9 +4,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Interfaz genérica para operaciones CRUD.
- * Aplica el concepto de Abstracción e Interfaces en POO.
- * @param <T> Tipo de entidad con la que trabajará el DAO.
+ * Contrato genérico de operaciones CRUD para los DAOs del sistema.
  */
 public interface ICRUD<T> {
     List<T> listar() throws SQLException;

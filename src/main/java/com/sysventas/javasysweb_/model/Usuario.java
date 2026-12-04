@@ -1,12 +1,7 @@
 package com.sysventas.javasysweb_.model;
 
 /**
- * Modelo Usuario que hereda de Persona.
- * Demuestra:
- * - Herencia (extends Persona).
- * - Invocación del constructor padre con super(...).
- * - Sobreescritura (@Override).
- * - Encapsulamiento de atributos.
+ * Representa un usuario autenticado del sistema.
  */
 public class Usuario extends Persona {
     private int idRol;
@@ -14,23 +9,20 @@ public class Usuario extends Persona {
     private String nombreUsuario;
     private boolean resetearClave;
 
-    // Constructor por defecto
     public Usuario() {
         super();
     }
 
-    // Constructor completo con uso de super(...)
     public Usuario(int idUsuario, int idRol, String nombreRol,
                    String nombreCompleto, String nombreUsuario,
                    boolean resetearClave, boolean activo) {
         super(idUsuario, nombreCompleto, activo);
         this.idRol = idRol;
-        this.nombreRol = nombreRol;
-        this.nombreUsuario = nombreUsuario;
+        this.nombreRol = limpiarTexto(nombreRol);
+        this.nombreUsuario = limpiarTexto(nombreUsuario);
         this.resetearClave = resetearClave;
     }
 
-    // Constructor de compatibilidad con la guía del facilitador
     public int getIdUsuario() {
         return getId();
     }
@@ -52,7 +44,7 @@ public class Usuario extends Persona {
     }
 
     public void setNombreRol(String nombreRol) {
-        this.nombreRol = nombreRol;
+        this.nombreRol = limpiarTexto(nombreRol);
     }
 
     public String getNombreUsuario() {
@@ -60,7 +52,7 @@ public class Usuario extends Persona {
     }
 
     public void setNombreUsuario(String nombreUsuario) {
-        this.nombreUsuario = nombreUsuario;
+        this.nombreUsuario = limpiarTexto(nombreUsuario);
     }
 
     public boolean isResetearClave() {
@@ -73,7 +65,14 @@ public class Usuario extends Persona {
 
     @Override
     public String getIdentificadorPrincipal() {
-        return "Usuario: " + this.nombreUsuario + " (Rol: " + this.nombreRol + ")";
+        return "Usuario: " + this.nombreUsuario + " (" + this.nombreRol + " - " + estadoTexto() + ")";
+    }
+
+    @Override
+    public boolean validar() {
+        return nombreCompleto != null && !nombreCompleto.isBlank()
+                && nombreUsuario != null && !nombreUsuario.isBlank()
+                && idRol > 0;
     }
 
     @Override

@@ -1,8 +1,7 @@
 package com.sysventas.javasysweb_.model;
 
 /**
- * Modelo Cliente que hereda de Persona.
- * Demuestra herencia, polimorfismo y reutilización de código.
+ * Representa un cliente registrado en la tienda.
  */
 public class Cliente extends Persona {
     private String tipoDocumento;
@@ -19,11 +18,11 @@ public class Cliente extends Persona {
                    String numeroDocumento, String telefono, String email,
                    String direccion, boolean activo) {
         super(idCliente, nombreCompleto, activo);
-        this.tipoDocumento = tipoDocumento;
-        this.numeroDocumento = numeroDocumento;
-        this.telefono = telefono;
-        this.email = email;
-        this.direccion = direccion;
+        this.tipoDocumento = limpiarTexto(tipoDocumento);
+        this.numeroDocumento = limpiarTexto(numeroDocumento);
+        this.telefono = limpiarTexto(telefono);
+        this.email = limpiarTexto(email);
+        this.direccion = limpiarTexto(direccion);
     }
 
     public int getIdCliente() {
@@ -39,7 +38,7 @@ public class Cliente extends Persona {
     }
 
     public void setTipoDocumento(String tipoDocumento) {
-        this.tipoDocumento = tipoDocumento;
+        this.tipoDocumento = limpiarTexto(tipoDocumento);
     }
 
     public String getNumeroDocumento() {
@@ -47,7 +46,7 @@ public class Cliente extends Persona {
     }
 
     public void setNumeroDocumento(String numeroDocumento) {
-        this.numeroDocumento = numeroDocumento;
+        this.numeroDocumento = limpiarTexto(numeroDocumento);
     }
 
     public String getTelefono() {
@@ -55,7 +54,7 @@ public class Cliente extends Persona {
     }
 
     public void setTelefono(String telefono) {
-        this.telefono = telefono;
+        this.telefono = limpiarTexto(telefono);
     }
 
     public String getEmail() {
@@ -63,7 +62,7 @@ public class Cliente extends Persona {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = limpiarTexto(email);
     }
 
     public String getDireccion() {
@@ -71,11 +70,18 @@ public class Cliente extends Persona {
     }
 
     public void setDireccion(String direccion) {
-        this.direccion = direccion;
+        this.direccion = limpiarTexto(direccion);
     }
 
     @Override
     public String getIdentificadorPrincipal() {
-        return "Cliente: " + this.nombreCompleto + " [" + this.tipoDocumento + ": " + this.numeroDocumento + "]";
+        return "Cliente: " + this.nombreCompleto + " [" + this.tipoDocumento + ": " + this.numeroDocumento + " - " + estadoTexto() + "]";
+    }
+
+    @Override
+    public boolean validar() {
+        return nombreCompleto != null && !nombreCompleto.isBlank()
+                && tipoDocumento != null && !tipoDocumento.isBlank()
+                && numeroDocumento != null && !numeroDocumento.isBlank();
     }
 }

@@ -15,8 +15,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JavaSysWeb - Categorías</title>
-    <!-- Fuentes e Iconos -->
+    <title>Justo &amp; Bueno - Categorías</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,10 +24,11 @@
 </head>
 <body>
     <header class="barra-superior">
-        <div class="logo-sistema">
-            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-            <span><span class="nombre-azul">Java</span><span class="nombre-blanco">SysWeb</span></span>
-        </div>
+        <a href="${pageContext.request.contextPath}/inicio" class="logo-sistema">
+            <span class="logo-badge"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i></span>
+            <span><span class="nombre-azul">Justo</span> <span class="nombre-blanco">&amp; Bueno</span></span>
+            <span class="sub-marca">Control de Inventario</span>
+        </a>
         <div class="usuario-sesion">
             <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
             <div class="datos-usuario">
@@ -43,34 +43,19 @@
             <nav>
                 <ul>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/inicio">
-                            <i class="fa-solid fa-house"></i>
-                            <span>Inicio</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/inicio"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
                     </li>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/unidades">
-                            <i class="fa-solid fa-scale-balanced"></i>
-                            <span>Unidades de Medida</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/unidades"><i class="fa-solid fa-scale-balanced"></i><span>Unidades de Medida</span></a>
                     </li>
                     <li class="opcion-menu activa">
-                        <a href="${pageContext.request.contextPath}/categorias">
-                            <i class="fa-solid fa-folder-open"></i>
-                            <span>Categorías</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/categorias"><i class="fa-solid fa-folder-open"></i><span>Categorías</span></a>
                     </li>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/productos">
-                            <i class="fa-solid fa-boxes-stacked"></i>
-                            <span>Productos</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/productos"><i class="fa-solid fa-boxes-stacked"></i><span>Productos</span></a>
                     </li>
                     <li class="opcion-menu">
-                        <a href="${pageContext.request.contextPath}/clientes">
-                            <i class="fa-solid fa-users"></i>
-                            <span>Clientes</span>
-                        </a>
+                        <a href="${pageContext.request.contextPath}/clientes"><i class="fa-solid fa-users"></i><span>Clientes</span></a>
                     </li>
                     <li class="opcion-menu opcion-salir">
                         <form action="${pageContext.request.contextPath}/cerrarSesion" method="post">
@@ -86,8 +71,8 @@
 
         <main class="contenido-principal">
             <div class="bienvenida">
-                <h1>Gestión de Categorías</h1>
-                <p>Clasificación de productos y asignación de unidades de medida predeterminadas.</p>
+                <h1>Categorías de Tienda</h1>
+                <p>Organización de pasillos Justo &amp; Bueno y unidad de medida asignada.</p>
             </div>
 
             <% if (request.getParameter("exito") != null) { %>
@@ -97,10 +82,11 @@
             </div>
             <% } %>
 
-            <% if (request.getAttribute("error") != null) { %>
+            <% String errMsg = request.getAttribute("error") != null ? (String) request.getAttribute("error") : request.getParameter("error");
+               if (errMsg != null) { %>
             <div class="alerta-error">
                 <i class="fa-solid fa-circle-exclamation"></i>
-                <span><%= request.getAttribute("error") %></span>
+                <span><%= errMsg %></span>
             </div>
             <% } %>
 
@@ -110,79 +96,74 @@
                         <i class="fa-solid fa-plus"></i> Nueva Categoría
                     </a>
                     <div class="buscador-caja">
-                        <i class="fa-solid fa-magnifying-glass" style="color: #64748b;"></i>
+                        <i class="fa-solid fa-magnifying-glass" style="color: #71717a;"></i>
                         <input type="text" id="filtroTabla" placeholder="Buscar categoría..." onkeyup="filtrarTabla()">
                     </div>
                 </div>
 
-                <table class="tabla-datos" id="tablaCategorias">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Nombre</th>
-                            <th>Unidad de Medida</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% if (lista != null && !lista.isEmpty()) {
-                            int contador = 1;
-                            for (Categoria c : lista) { %>
-                        <tr>
-                            <td><%= contador++ %></td>
-                            <td><strong><%= c.getNombre() %></strong></td>
-                            <td><%= c.getNombreUnidadMedida() != null ? c.getNombreUnidadMedida() : "ID: " + c.getIdUnidadMedida() %></td>
-                            <td>
-                                <% if (c.isActivo()) { %>
-                                    <span class="badge-activo">Activo</span>
-                                <% } else { %>
-                                    <span class="badge-inactivo">Inactivo</span>
-                                <% } %>
-                            </td>
-                            <td>
-                                <div class="acciones-celda">
-                                    <a href="${pageContext.request.contextPath}/categorias?accion=editar&id=<%= c.getIdCategoria() %>"
-                                       class="btn-accion-editar" title="Editar">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </a>
-                                    <a href="${pageContext.request.contextPath}/categorias?accion=cambiarEstado&id=<%= c.getIdCategoria() %>"
-                                       class="btn-accion-toggle <%= c.isActivo() ? "" : "reactivar" %>"
-                                       title="<%= c.isActivo() ? "Desactivar" : "Activar" %>"
-                                       onclick="return confirm('¿Desea cambiar el estado de esta categoría?');">
-                                        <i class="fa-solid <%= c.isActivo() ? "fa-trash" : "fa-check" %>"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        <%  }
-                        } else { %>
-                        <tr>
-                            <td colspan="5" style="text-align: center; color: #64748b; padding: 20px;">
-                                No hay categorías registradas.
-                            </td>
-                        </tr>
-                        <% } %>
-                    </tbody>
-                </table>
+                <div class="tabla-responsive">
+                    <table class="tabla-datos" id="tablaCategorias">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre del Pasillo / Categoría</th>
+                                <th>Unidad de Medida</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (lista != null && !lista.isEmpty()) {
+                                int contador = 1;
+                                for (Categoria c : lista) { %>
+                            <tr>
+                                <td><%= contador++ %></td>
+                                <td><strong><%= c.getNombre() %></strong></td>
+                                <td><%= c.getNombreUnidadMedida() != null ? c.getNombreUnidadMedida() : "ID: " + c.getIdUnidadMedida() %></td>
+                                <td>
+                                    <% if (c.isActivo()) { %>
+                                        <span class="badge-activo">Activo</span>
+                                    <% } else { %>
+                                        <span class="badge-inactivo">Inactivo</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <div class="acciones-celda">
+                                        <a href="${pageContext.request.contextPath}/categorias?accion=editar&id=<%= c.getIdCategoria() %>"
+                                           class="btn-accion-editar" title="Editar">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        <a href="${pageContext.request.contextPath}/categorias?accion=cambiarEstado&id=<%= c.getIdCategoria() %>"
+                                           class="btn-accion-toggle <%= c.isActivo() ? "" : "reactivar" %>"
+                                           title="<%= c.isActivo() ? "Desactivar" : "Activar" %>"
+                                           onclick="return confirm('¿Desea cambiar el estado de esta categoría?');">
+                                            <i class="fa-solid <%= c.isActivo() ? "fa-trash" : "fa-check" %>"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <%  }
+                            } else { %>
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: #71717a; padding: 20px;">
+                                    No hay categorías registradas.
+                                </td>
+                            </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
     </div>
 
     <script>
         function filtrarTabla() {
-            const input = document.getElementById("filtroTabla");
-            const filter = input.value.toUpperCase();
-            const table = document.getElementById("tablaCategorias");
-            const tr = table.getElementsByTagName("tr");
-
+            const filter = document.getElementById("filtroTabla").value.toUpperCase();
+            const tr = document.getElementById("tablaCategorias").getElementsByTagName("tr");
             for (let i = 1; i < tr.length; i++) {
-                let textoFila = tr[i].textContent || tr[i].innerText;
-                if (textoFila.toUpperCase().indexOf(filter) > -1) {
-                    tr[i].style.display = "";
-                } else {
-                    tr[i].style.display = "none";
-                }
+                let texto = tr[i].textContent || tr[i].innerText;
+                tr[i].style.display = texto.toUpperCase().indexOf(filter) > -1 ? "" : "none";
             }
         }
     </script>

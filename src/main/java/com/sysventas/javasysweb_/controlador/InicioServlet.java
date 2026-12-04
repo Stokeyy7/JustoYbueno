@@ -17,24 +17,13 @@ public class InicioServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.setHeader("Cache-Control", "no-store");
         HttpSession sesion = request.getSession(false);
-
-        if (sesion == null || !(sesion.getAttribute("usuario") instanceof Usuario)) {
-            response.sendRedirect(request.getContextPath() + "/login");
-            return;
-        }
-
         Usuario usuario = (Usuario) sesion.getAttribute("usuario");
-        if (usuario.isResetearClave()) {
-            response.sendRedirect(request.getContextPath() + "/cambiarClave");
-            return;
-        }
 
-        // Inicializar historial de operaciones en sesión si no existe
         if (sesion.getAttribute("historial") == null) {
             HistorialOperaciones historial = new HistorialOperaciones();
-            historial.registrarAccion("Inicio de sesión de " + usuario.getNombreUsuario());
+            historial.registrarAccion("Inicio de sesión de " + usuario.getNombreUsuario()
+                    + " (" + usuario.getNombreRol() + ")");
             sesion.setAttribute("historial", historial);
         }
 

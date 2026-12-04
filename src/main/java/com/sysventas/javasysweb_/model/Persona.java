@@ -1,34 +1,42 @@
 package com.sysventas.javasysweb_.model;
 
 /**
- * Clase abstracta Persona.
- * Demuestra:
- * - Clases abstractas.
- * - Modificadores de acceso (protected, private, public).
- * - Superclase para Usuario y Cliente.
- * - Polimorfismo en tiempo de ejecución mediante método abstracto.
+ * Clase base abstracta para los perfiles de personas del sistema.
  */
 public abstract class Persona {
+    public static final String NOMBRE_SISTEMA = "Justo & Bueno | Inventario";
+
     protected int id;
     protected String nombreCompleto;
     protected boolean activo;
 
-    // Constructor vacío (Sobrecarga)
     public Persona() {
         this.activo = true;
     }
 
-    // Constructor con parámetros
     public Persona(int id, String nombreCompleto, boolean activo) {
         this.id = id;
-        this.nombreCompleto = nombreCompleto;
+        this.nombreCompleto = limpiarTexto(nombreCompleto);
         this.activo = activo;
     }
 
-    // Método abstracto obligatorio para las subclases
+    protected final String limpiarTexto(String texto) {
+        return texto == null ? "" : texto.trim();
+    }
+
+    // Acceso por defecto (package-private) para uso interno del paquete model
+    String estadoTexto() {
+        return activo ? "Activo" : "Inactivo";
+    }
+
+    public final String obtenerAuditoriaBase() {
+        return NOMBRE_SISTEMA + " | ID: " + id + " | Estado: " + estadoTexto();
+    }
+
     public abstract String getIdentificadorPrincipal();
 
-    // Getters y Setters encapsulados
+    public abstract boolean validar();
+
     public int getId() {
         return id;
     }
@@ -42,7 +50,7 @@ public abstract class Persona {
     }
 
     public void setNombreCompleto(String nombreCompleto) {
-        this.nombreCompleto = nombreCompleto;
+        this.nombreCompleto = limpiarTexto(nombreCompleto);
     }
 
     public boolean isActivo() {
